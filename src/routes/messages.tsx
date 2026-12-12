@@ -12,9 +12,9 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/messages")({
   head: () => ({
     meta: [
-      { title: "Messages · CSE Pulse" },
+      { title: "Messages · Seth" },
       { name: "description", content: "Preview and history of the morning and closing Telegram messages." },
-      { property: "og:title", content: "Messages · CSE Pulse" },
+      { property: "og:title", content: "Messages · Seth" },
       { property: "og:description", content: "Preview and history of the morning and closing Telegram messages." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

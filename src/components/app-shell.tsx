@@ -14,8 +14,8 @@ const NAV = [
 export function Brand() {
   return (
     <span className="flex items-center gap-2 font-semibold tracking-tight">
-      <img src="/favicon.svg" alt="" width={24} height={24} className="rounded-md" />
-      CSE Pulse
+      <img src="/logo.png" alt="" height={24} className="h-6 w-auto rounded-sm bg-white px-1" />
+      Seth
     </span>
   );
 }
@@ -43,7 +43,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen flex-col bg-background">
       <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5">
-          <Link to="/dashboard" aria-label="CSE Pulse dashboard">
+          <Link to="/dashboard" aria-label="Seth dashboard">
             <Brand />
           </Link>
           <nav aria-label="Main" className="order-3 -mx-1 flex w-full gap-1 overflow-x-auto sm:order-none sm:w-auto">

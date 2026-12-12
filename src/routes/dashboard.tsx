@@ -38,9 +38,9 @@ export const Route = createFileRoute("/dashboard")({
   },
   head: () => ({
     meta: [
-      { title: "Dashboard · CSE Pulse" },
+      { title: "Dashboard · Seth" },
       { name: "description", content: "Live Colombo Stock Exchange prices, indices and next-day statistical estimates." },
-      { property: "og:title", content: "Dashboard · CSE Pulse" },
+      { property: "og:title", content: "Dashboard · Seth" },
       { property: "og:description", content: "Live Colombo Stock Exchange prices, indices and next-day statistical estimates." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

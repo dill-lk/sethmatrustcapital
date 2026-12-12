@@ -13,9 +13,9 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/predictions")({
   head: () => ({
     meta: [
-      { title: "Predictions · CSE Pulse" },
+      { title: "Predictions · Seth" },
       { name: "description", content: "Next-day statistical estimates for liquid CSE stocks, each with its backtest hit-rate." },
-      { property: "og:title", content: "Predictions · CSE Pulse" },
+      { property: "og:title", content: "Predictions · Seth" },
       { property: "og:description", content: "Next-day statistical estimates for liquid CSE stocks, each with its backtest hit-rate." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

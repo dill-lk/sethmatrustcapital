@@ -4,9 +4,9 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "CSE Pulse" },
+      { title: "Seth" },
       { name: "description", content: "Private Colombo Stock Exchange dashboard. Sign in to continue." },
-      { property: "og:title", content: "CSE Pulse" },
+      { property: "og:title", content: "Seth" },
       { property: "og:description", content: "Private Colombo Stock Exchange dashboard. Sign in to continue." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

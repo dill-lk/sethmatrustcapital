@@ -15,9 +15,9 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
-      { title: "Admin · CSE Pulse" },
+      { title: "Admin · Seth" },
       { name: "description", content: "Data health, price history, holidays and Telegram settings." },
-      { property: "og:title", content: "Admin · CSE Pulse" },
+      { property: "og:title", content: "Admin · Seth" },
       { property: "og:description", content: "Data health, price history, holidays and Telegram settings." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
