@@ -1,4 +1,4 @@
-# Seth
+# Sethma Trust Capital
 
 A dashboard for the Colombo Stock Exchange: live prices and indices, stored daily history, next-day
 statistical estimates with honest backtest hit-rates, and scheduled Telegram messages.

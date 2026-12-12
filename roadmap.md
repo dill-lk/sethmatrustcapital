@@ -6,8 +6,8 @@
 - [x] Prediction engine + backtest
 - [x] Jobs: snapshot, backfill, predict, morning, closing + schedules
 - [x] Message formatters
-- [ ] Telegram connection (owner chose Telegram over WhatsApp; waiting on the connection card)
-- [x] Rename app to Seth and use the uploaded logo as the icon
+- [ ] Telegram connection (owner chose Telegram over WhatsApp; owner will connect it themselves)
+- [x] Rename app to Sethma Trust Capital and use the uploaded logo as the icon
 - [x] Pages: dashboard, stock detail, predictions, messages, admin
 - [x] Tests: parsers, predictions (no look-ahead), messages, holiday logic
 - [x] README + requirement checklist

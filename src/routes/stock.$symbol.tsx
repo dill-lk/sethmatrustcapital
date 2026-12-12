@@ -11,9 +11,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/stock/$symbol")({
   head: () => ({
     meta: [
-      { title: "Stock detail · Seth" },
+      { title: "Stock detail · Sethma Trust Capital" },
       { name: "description", content: "Price history, returns and next-day statistical estimate for one CSE security." },
-      { property: "og:title", content: "Stock detail · Seth" },
+      { property: "og:title", content: "Stock detail · Sethma Trust Capital" },
       { property: "og:description", content: "Price history, returns and next-day statistical estimate for one CSE security." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

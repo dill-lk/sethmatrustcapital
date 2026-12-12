@@ -83,10 +83,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Seth" },
+      { title: "Sethma Trust Capital" },
       { name: "description", content: "Private Colombo Stock Exchange dashboard with next-day statistical estimates." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Seth" },
+      { property: "og:title", content: "Sethma Trust Capital" },
       { property: "og:description", content: "Private Colombo Stock Exchange dashboard with next-day statistical estimates." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
