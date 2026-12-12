@@ -10,33 +10,180 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as MessagesRouteImport } from './routes/messages'
+import { Route as PredictionsRouteImport } from './routes/predictions'
+import { Route as StockSymbolRouteImport } from './routes/stock.$symbol'
+import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
+import { Route as ApiPublicJobsBackfillRouteImport } from './routes/api/public/jobs/backfill'
+import { Route as ApiPublicJobsClosingRouteImport } from './routes/api/public/jobs/closing'
+import { Route as ApiPublicJobsMorningRouteImport } from './routes/api/public/jobs/morning'
+import { Route as ApiPublicJobsPredictRouteImport } from './routes/api/public/jobs/predict'
+import { Route as ApiPublicJobsSnapshotRouteImport } from './routes/api/public/jobs/snapshot'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MessagesRoute = MessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PredictionsRoute = PredictionsRouteImport.update({
+  id: '/predictions',
+  path: '/predictions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StockSymbolRoute = StockSymbolRouteImport.update({
+  id: '/stock/$symbol',
+  path: '/stock/$symbol',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHealthRoute = ApiPublicHealthRouteImport.update({
+  id: '/api/public/health',
+  path: '/api/public/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicJobsBackfillRoute = ApiPublicJobsBackfillRouteImport.update({
+  id: '/api/public/jobs/backfill',
+  path: '/api/public/jobs/backfill',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicJobsClosingRoute = ApiPublicJobsClosingRouteImport.update({
+  id: '/api/public/jobs/closing',
+  path: '/api/public/jobs/closing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicJobsMorningRoute = ApiPublicJobsMorningRouteImport.update({
+  id: '/api/public/jobs/morning',
+  path: '/api/public/jobs/morning',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicJobsPredictRoute = ApiPublicJobsPredictRouteImport.update({
+  id: '/api/public/jobs/predict',
+  path: '/api/public/jobs/predict',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicJobsSnapshotRoute = ApiPublicJobsSnapshotRouteImport.update({
+  id: '/api/public/jobs/snapshot',
+  path: '/api/public/jobs/snapshot',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/dashboard': typeof DashboardRoute
+  '/messages': typeof MessagesRoute
+  '/predictions': typeof PredictionsRoute
+  '/stock/$symbol': typeof StockSymbolRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
+  '/api/public/jobs/backfill': typeof ApiPublicJobsBackfillRoute
+  '/api/public/jobs/closing': typeof ApiPublicJobsClosingRoute
+  '/api/public/jobs/morning': typeof ApiPublicJobsMorningRoute
+  '/api/public/jobs/predict': typeof ApiPublicJobsPredictRoute
+  '/api/public/jobs/snapshot': typeof ApiPublicJobsSnapshotRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/dashboard': typeof DashboardRoute
+  '/messages': typeof MessagesRoute
+  '/predictions': typeof PredictionsRoute
+  '/stock/$symbol': typeof StockSymbolRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
+  '/api/public/jobs/backfill': typeof ApiPublicJobsBackfillRoute
+  '/api/public/jobs/closing': typeof ApiPublicJobsClosingRoute
+  '/api/public/jobs/morning': typeof ApiPublicJobsMorningRoute
+  '/api/public/jobs/predict': typeof ApiPublicJobsPredictRoute
+  '/api/public/jobs/snapshot': typeof ApiPublicJobsSnapshotRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/dashboard': typeof DashboardRoute
+  '/messages': typeof MessagesRoute
+  '/predictions': typeof PredictionsRoute
+  '/stock/$symbol': typeof StockSymbolRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
+  '/api/public/jobs/backfill': typeof ApiPublicJobsBackfillRoute
+  '/api/public/jobs/closing': typeof ApiPublicJobsClosingRoute
+  '/api/public/jobs/morning': typeof ApiPublicJobsMorningRoute
+  '/api/public/jobs/predict': typeof ApiPublicJobsPredictRoute
+  '/api/public/jobs/snapshot': typeof ApiPublicJobsSnapshotRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/dashboard'
+    | '/messages'
+    | '/predictions'
+    | '/stock/$symbol'
+    | '/api/public/health'
+    | '/api/public/jobs/backfill'
+    | '/api/public/jobs/closing'
+    | '/api/public/jobs/morning'
+    | '/api/public/jobs/predict'
+    | '/api/public/jobs/snapshot'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/admin'
+    | '/dashboard'
+    | '/messages'
+    | '/predictions'
+    | '/stock/$symbol'
+    | '/api/public/health'
+    | '/api/public/jobs/backfill'
+    | '/api/public/jobs/closing'
+    | '/api/public/jobs/morning'
+    | '/api/public/jobs/predict'
+    | '/api/public/jobs/snapshot'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/dashboard'
+    | '/messages'
+    | '/predictions'
+    | '/stock/$symbol'
+    | '/api/public/health'
+    | '/api/public/jobs/backfill'
+    | '/api/public/jobs/closing'
+    | '/api/public/jobs/morning'
+    | '/api/public/jobs/predict'
+    | '/api/public/jobs/snapshot'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
+  DashboardRoute: typeof DashboardRoute
+  MessagesRoute: typeof MessagesRoute
+  PredictionsRoute: typeof PredictionsRoute
+  StockSymbolRoute: typeof StockSymbolRoute
+  ApiPublicHealthRoute: typeof ApiPublicHealthRoute
+  ApiPublicJobsBackfillRoute: typeof ApiPublicJobsBackfillRoute
+  ApiPublicJobsClosingRoute: typeof ApiPublicJobsClosingRoute
+  ApiPublicJobsMorningRoute: typeof ApiPublicJobsMorningRoute
+  ApiPublicJobsPredictRoute: typeof ApiPublicJobsPredictRoute
+  ApiPublicJobsSnapshotRoute: typeof ApiPublicJobsSnapshotRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +195,99 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/messages': {
+      id: '/messages'
+      path: '/messages'
+      fullPath: '/messages'
+      preLoaderRoute: typeof MessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/predictions': {
+      id: '/predictions'
+      path: '/predictions'
+      fullPath: '/predictions'
+      preLoaderRoute: typeof PredictionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stock/$symbol': {
+      id: '/stock/$symbol'
+      path: '/stock/$symbol'
+      fullPath: '/stock/$symbol'
+      preLoaderRoute: typeof StockSymbolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/health': {
+      id: '/api/public/health'
+      path: '/api/public/health'
+      fullPath: '/api/public/health'
+      preLoaderRoute: typeof ApiPublicHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/jobs/backfill': {
+      id: '/api/public/jobs/backfill'
+      path: '/api/public/jobs/backfill'
+      fullPath: '/api/public/jobs/backfill'
+      preLoaderRoute: typeof ApiPublicJobsBackfillRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/jobs/closing': {
+      id: '/api/public/jobs/closing'
+      path: '/api/public/jobs/closing'
+      fullPath: '/api/public/jobs/closing'
+      preLoaderRoute: typeof ApiPublicJobsClosingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/jobs/morning': {
+      id: '/api/public/jobs/morning'
+      path: '/api/public/jobs/morning'
+      fullPath: '/api/public/jobs/morning'
+      preLoaderRoute: typeof ApiPublicJobsMorningRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/jobs/predict': {
+      id: '/api/public/jobs/predict'
+      path: '/api/public/jobs/predict'
+      fullPath: '/api/public/jobs/predict'
+      preLoaderRoute: typeof ApiPublicJobsPredictRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/jobs/snapshot': {
+      id: '/api/public/jobs/snapshot'
+      path: '/api/public/jobs/snapshot'
+      fullPath: '/api/public/jobs/snapshot'
+      preLoaderRoute: typeof ApiPublicJobsSnapshotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
+  DashboardRoute: DashboardRoute,
+  MessagesRoute: MessagesRoute,
+  PredictionsRoute: PredictionsRoute,
+  StockSymbolRoute: StockSymbolRoute,
+  ApiPublicHealthRoute: ApiPublicHealthRoute,
+  ApiPublicJobsBackfillRoute: ApiPublicJobsBackfillRoute,
+  ApiPublicJobsClosingRoute: ApiPublicJobsClosingRoute,
+  ApiPublicJobsMorningRoute: ApiPublicJobsMorningRoute,
+  ApiPublicJobsPredictRoute: ApiPublicJobsPredictRoute,
+  ApiPublicJobsSnapshotRoute: ApiPublicJobsSnapshotRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

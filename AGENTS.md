@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- No sign-in: server functions in `src/lib/cse/app.functions.ts` are public by the owner's choice. Why: owner removed login; re-adding it means adding `requireSupabaseAuth` to every function.
+- All CSE calls go through `cseGet` in `src/lib/cse/cse.server.ts` with a parser from `parsers.ts`. Why: timeouts, retries and the data health record live there.
+- Pure logic (parsers, predict, messages, time, csv) stays free of server imports. Why: it is unit-tested in `src/test/` and shared with pages.
+- Session dates come from the exchange (`marketSummery.tradeDate`), never the server clock. Why: avoids fake rows on weekends and holidays.
+- Database writes use the service-role client in `*.server.ts`; tables have no browser write access. Why: jobs and admin actions share one path.
+- Scheduled jobs are managed HTTP schedules hitting `src/routes/api/public/jobs/*`, each guarded by `authenticateCronRequest`. Why: no hand-rolled cron secret.
