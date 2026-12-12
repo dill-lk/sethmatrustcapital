@@ -184,7 +184,7 @@ function StockPage() {
               </dl>
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
                 {hit === null
-                  ? "There were no price changes in the test period, so a hit-rate could not be measured."
+                  ? `The price moved on only ${prediction.n_validation ?? 0} days of the test period, too few to measure a hit-rate, so this stock is left out of the strongest-signals lists.`
                   : `On the most recent fifth of this stock's history, which the model had not seen, it called the direction correctly on ${(hit * 100).toFixed(0)}% of the ${prediction.n_validation ?? 0} days when the price moved. A coin toss scores 50%.`}{" "}
                 {hit !== null && hit < 0.52 ? "That is too close to chance to treat as a signal, so this stock is left out of the strongest-signals lists. " : ""}
                 The range is wide because one day's move is mostly noise; the estimate may be wrong in either direction.

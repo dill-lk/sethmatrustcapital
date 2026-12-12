@@ -46,6 +46,15 @@ describe("prediction engine", () => {
     expect(predictSeries(flat, [])).toEqual({ status: "skipped", reason: "illiquid" });
   });
 
+  it("reports no hit-rate when fewer than 20 validation days had a price move", () => {
+    const X = Array.from({ length: 100 }, (_, i) => [Math.sin(i), Math.cos(i * 1.3)]);
+    const y = X.map((_, i) => (i >= 80 && i < 99 ? (i % 2 ? 0.01 : -0.01) : i < 80 ? Math.sin(i * 0.7) * 0.01 : 0));
+    const few = backtest(X, y);
+    expect(few.nVal).toBe(19);
+    expect(few.hitRate).toBeNull();
+    expect(backtest(X, y.map((v, i) => (i === 99 ? 0.01 : v))).hitRate).not.toBeNull();
+  });
+
   it("returns a finite estimate inside the ±10% band with an 80% range around it", () => {
     const { closes, volumes } = walk(250);
     const p = predictSeries(closes, volumes);

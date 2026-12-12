@@ -4,6 +4,8 @@ export const MODEL_VERSION = "ridge-v1";
 export const MIN_SESSIONS = 120;
 export const MIN_CHANGES_60 = 8;
 export const MIN_HIT_RATE = 0.52;
+/** A hit-rate measured on fewer moving days than this is noise, so it is not reported. */
+export const MIN_VALIDATION_DAYS = 20;
 const LAMBDA = 10;
 const LOOKBACK = 20;
 const LIMIT_PCT = 10; // CSE daily price band
@@ -144,7 +146,7 @@ export function backtest(X: number[][], y: number[]): Backtest {
       if (Math.sign(p) === Math.sign(a)) hits++;
     }
   });
-  return { preds, actual, hitRate: counted > 0 ? hits / counted : null, residStd: std(resid), nVal: counted };
+  return { preds, actual, hitRate: counted >= MIN_VALIDATION_DAYS ? hits / counted : null, residStd: std(resid), nVal: counted };
 }
 
 export function isLiquid(closes: number[]): { ok: boolean; reason: string | null } {
