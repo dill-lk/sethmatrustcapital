@@ -346,6 +346,18 @@ export type Database = {
           n: number
         }[]
       }
+      cse_collect: {
+        Args: { p_id: number }
+        Returns: {
+          body: string
+          problem: string
+          status: number
+        }[]
+      }
+      cse_request: {
+        Args: { p_endpoint: string; p_params?: Json }
+        Returns: number
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

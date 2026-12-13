@@ -8,6 +8,13 @@
       "when": 1797089961142,
       "tag": "0000_cse_dashboard_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797135170850,
+      "tag": "0001_cse_fetch_relay",
+      "breakpoints": true
     }
   ]
 }

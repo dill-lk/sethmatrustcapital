@@ -90,6 +90,8 @@ export async function refreshSnapshot(): Promise<SnapshotResult | null> {
   ]);
   const aspi = aspiLive ?? (await cseGet("dailyMarketSummery", {}, parseIndex, health));
   await writeHealth(health);
+  // The fallback is only called while the live index fails, so its old failure would show forever.
+  if (aspiLive) await db.from("data_health").delete().eq("endpoint", "dailyMarketSummery").eq("ok", false);
   if (!quotesRaw || quotesRaw.length === 0) return null;
 
   const quotes = mergeVolumes(quotesRaw, volumes);
