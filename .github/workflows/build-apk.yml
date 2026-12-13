@@ -37,6 +37,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Prepare Capacitor asset directories
+        run: |
+          mkdir -p dist android/app/src/main/assets/public
+          printf '<!doctype html><html><body></body></html>' > dist/index.html
+
       - name: Sync Capacitor Android project
         run: npx cap sync android
 
