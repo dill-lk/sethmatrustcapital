@@ -21,6 +21,7 @@ import { Route as ApiPublicJobsClosingRouteImport } from './routes/api/public/jo
 import { Route as ApiPublicJobsMorningRouteImport } from './routes/api/public/jobs/morning'
 import { Route as ApiPublicJobsPredictRouteImport } from './routes/api/public/jobs/predict'
 import { Route as ApiPublicJobsSnapshotRouteImport } from './routes/api/public/jobs/snapshot'
+import { Route as ApiPublicTelegramWebhookRouteImport } from './routes/api/public/telegram/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -82,6 +83,12 @@ const ApiPublicJobsSnapshotRoute = ApiPublicJobsSnapshotRouteImport.update({
   path: '/api/public/jobs/snapshot',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicTelegramWebhookRoute =
+  ApiPublicTelegramWebhookRouteImport.update({
+    id: '/api/public/telegram/webhook',
+    path: '/api/public/telegram/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByFullPath {
   '/api/public/jobs/morning': typeof ApiPublicJobsMorningRoute
   '/api/public/jobs/predict': typeof ApiPublicJobsPredictRoute
   '/api/public/jobs/snapshot': typeof ApiPublicJobsSnapshotRoute
+  '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -110,6 +118,7 @@ export interface FileRoutesByTo {
   '/api/public/jobs/morning': typeof ApiPublicJobsMorningRoute
   '/api/public/jobs/predict': typeof ApiPublicJobsPredictRoute
   '/api/public/jobs/snapshot': typeof ApiPublicJobsSnapshotRoute
+  '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -125,6 +134,7 @@ export interface FileRoutesById {
   '/api/public/jobs/morning': typeof ApiPublicJobsMorningRoute
   '/api/public/jobs/predict': typeof ApiPublicJobsPredictRoute
   '/api/public/jobs/snapshot': typeof ApiPublicJobsSnapshotRoute
+  '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -141,6 +151,7 @@ export interface FileRouteTypes {
     | '/api/public/jobs/morning'
     | '/api/public/jobs/predict'
     | '/api/public/jobs/snapshot'
+    | '/api/public/telegram/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -155,6 +166,7 @@ export interface FileRouteTypes {
     | '/api/public/jobs/morning'
     | '/api/public/jobs/predict'
     | '/api/public/jobs/snapshot'
+    | '/api/public/telegram/webhook'
   id:
     | '__root__'
     | '/'
@@ -169,6 +181,7 @@ export interface FileRouteTypes {
     | '/api/public/jobs/morning'
     | '/api/public/jobs/predict'
     | '/api/public/jobs/snapshot'
+    | '/api/public/telegram/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -184,6 +197,7 @@ export interface RootRouteChildren {
   ApiPublicJobsMorningRoute: typeof ApiPublicJobsMorningRoute
   ApiPublicJobsPredictRoute: typeof ApiPublicJobsPredictRoute
   ApiPublicJobsSnapshotRoute: typeof ApiPublicJobsSnapshotRoute
+  ApiPublicTelegramWebhookRoute: typeof ApiPublicTelegramWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -272,6 +286,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicJobsSnapshotRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/telegram/webhook': {
+      id: '/api/public/telegram/webhook'
+      path: '/api/public/telegram/webhook'
+      fullPath: '/api/public/telegram/webhook'
+      preLoaderRoute: typeof ApiPublicTelegramWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -288,6 +309,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicJobsMorningRoute: ApiPublicJobsMorningRoute,
   ApiPublicJobsPredictRoute: ApiPublicJobsPredictRoute,
   ApiPublicJobsSnapshotRoute: ApiPublicJobsSnapshotRoute,
+  ApiPublicTelegramWebhookRoute: ApiPublicTelegramWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

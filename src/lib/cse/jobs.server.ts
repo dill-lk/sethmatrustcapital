@@ -17,6 +17,8 @@ import {
   symbolType,
 } from "./parsers";
 import { buildClosing, buildMorning, topMovers, type Signal } from "./messages";
+import { writeFromFacts } from "./ai.server";
+import { withoutDisclaimer } from "./bot";
 import { MODEL_VERSION, cumulate, predictSeries } from "./predict";
 import { colomboDate, inMarketHours, isTradingDay, nextTradingDay, shouldSend, type MessageKind } from "./time";
 import { MARKET_ASPI, MARKET_AVG, type Snapshot } from "./types";
@@ -446,49 +448,48 @@ export async function getChatIds(): Promise<string[]> {
     .filter((s) => /^-?\d+$/.test(s) || /^@\w+$/.test(s));
 }
 
-async function sendTelegram(text: string): Promise<string | null> {
+/** Calls one Telegram method. Returns the problem, or null when Telegram accepted it. */
+export async function telegramCall(method: string, payload: Record<string, unknown>): Promise<string | null> {
   const headers = telegramHeaders();
   if (!headers) return "Telegram is not connected yet";
+  try {
+    const res = await fetch(`${GATEWAY}/${method}`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(10_000),
+    });
+    const body = await res.text();
+    if (!res.ok || !/"ok"\s*:\s*true/.test(body)) {
+      console.error(`[telegram] ${method} failed [${res.status}]: ${body}`);
+      return `[${res.status}] ${body.slice(0, 200)}`;
+    }
+    return null;
+  } catch (e) {
+    return e instanceof Error ? e.message : String(e);
+  }
+}
+
+async function sendTelegram(text: string): Promise<string | null> {
+  if (!telegramConnected()) return "Telegram is not connected yet";
   const chats = await getChatIds();
   if (chats.length === 0) return "No Telegram chat id is saved yet";
   const errors: string[] = [];
   for (const chat of chats) {
-    try {
-      const res = await fetch(`${GATEWAY}/sendMessage`, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({ chat_id: chat, text, disable_web_page_preview: true }),
-        signal: AbortSignal.timeout(10_000),
-      });
-      const body = await res.text();
-      if (!res.ok || !/"ok"\s*:\s*true/.test(body)) {
-        console.error(`[telegram] send failed [${res.status}]: ${body}`);
-        errors.push(`Chat ${chat}: [${res.status}] ${body.slice(0, 200)}`);
-      }
-    } catch (e) {
-      errors.push(`Chat ${chat}: ${e instanceof Error ? e.message : String(e)}`);
-    }
+    const problem = await telegramCall("sendMessage", { chat_id: chat, text, disable_web_page_preview: true });
+    if (problem) errors.push(`Chat ${chat}: ${problem}`);
   }
   return errors.length ? errors.join("; ") : null;
 }
 
-export async function findTelegramChats(): Promise<{ chats: { id: string; label: string }[]; error: string | null }> {
-  const headers = telegramHeaders();
-  if (!headers) return { chats: [], error: "Telegram is not connected yet" };
-  const res = await fetch(`${GATEWAY}/getUpdates`, { method: "POST", headers, body: "{}", signal: AbortSignal.timeout(10_000) });
-  const body = await res.text();
-  if (!res.ok) return { chats: [], error: `Telegram answered [${res.status}] ${body.slice(0, 200)}` };
-  const seen = new Map<string, string>();
-  try {
-    const parsed = JSON.parse(body) as { result?: { message?: { chat?: { id?: number; title?: string; first_name?: string; username?: string } } }[] };
-    for (const u of parsed.result ?? []) {
-      const c = u.message?.chat;
-      if (c?.id !== undefined) seen.set(String(c.id), c.title ?? c.first_name ?? c.username ?? "Chat");
-    }
-  } catch {
-    return { chats: [], error: "Telegram sent an unreadable answer" };
-  }
-  return { chats: [...seen].map(([id, label]) => ({ id, label })), error: null };
+/** /start adds a chat to the daily messages and /stop removes it. */
+export async function setChatSubscribed(chatId: string, on: boolean): Promise<void> {
+  const current = await getChatIds();
+  const next = on ? [...new Set([...current, chatId])] : current.filter((c) => c !== chatId);
+  if (next.length === current.length) return;
+  const { error } = await db.from("app_settings").upsert({ key: "telegram_chat_ids", value: next.join(", ") });
+  fail("Saving Telegram chats", error);
+  await audit(null, on ? "telegram_chat_joined" : "telegram_chat_left", chatId);
 }
 
 export interface SendResult {
@@ -525,6 +526,14 @@ export async function sendKind(kind: MessageKind, test: boolean): Promise<SendRe
       await log(false, "", error);
       return { sent: false, skipped: null, error };
     }
+    // A short AI-written note opens the message; the figures below it are always the recorded ones.
+    const note = await writeFromFacts(
+      kind === "morning"
+        ? "Write a 2 to 3 sentence opening note for this morning message: the mood after the last session and which way today's estimates lean. Do not repeat the lists."
+        : "Write a 2 to 3 sentence opening note for this closing message: how the session went and what stood out. Do not repeat the lists.",
+      withoutDisclaimer(text),
+    );
+    if (note.text) text = `${withoutDisclaimer(note.text)}\n\n${text}`;
     const error = await sendTelegram(text);
     await log(error === null, text, error);
     return { sent: error === null, skipped: null, error };

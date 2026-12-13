@@ -6,7 +6,6 @@ import {
   audit,
   buildClosingText,
   buildMorningText,
-  findTelegramChats,
   getChatIds,
   runBackfill,
   runPredict,
@@ -120,11 +119,6 @@ export const saveChatIds = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     await audit(null, "save_telegram_chats");
     return { saved: (await getChatIds()).length };
-  });
-
-export const findChats = createServerFn({ method: "POST" })
-  .handler(async () => {
-    return findTelegramChats();
   });
 
 export const importCsv = createServerFn({ method: "POST" })

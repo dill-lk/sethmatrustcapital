@@ -77,7 +77,8 @@ function MessagesPage() {
         <h1 className="text-xl font-semibold tracking-tight">Telegram messages</h1>
         <p className="text-sm text-muted-foreground">
           Sent Monday to Friday, Sri Lanka time, and skipped on weekends and CSE holidays. Each one starts within a few
-          seconds of its minute.
+          seconds of its minute. A short AI-written note is added above the figures when a message goes out; if the
+          AI is busy, the figures are sent on their own.
         </p>
       </div>
       {!ready ? (

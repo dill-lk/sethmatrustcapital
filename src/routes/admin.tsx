@@ -3,7 +3,7 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 import { useServerFn } from "@tanstack/react-start";
 import { useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { addHoliday, backfillBatch, findChats, importCsv, removeHoliday, saveChatIds } from "@/lib/cse/app.functions";
+import { addHoliday, backfillBatch, importCsv, removeHoliday, saveChatIds } from "@/lib/cse/app.functions";
 import { adminQuery } from "@/lib/cse/queries";
 import { fmtTime } from "@/lib/format";
 import { Empty, Panel } from "@/components/market";
@@ -63,14 +63,12 @@ function AdminPage() {
   const remove = useMutation({ mutationFn: (date: string) => removeFn({ data: { date } }), onSuccess: () => void refresh(), onError: fail });
 
   const saveFn = useServerFn(saveChatIds);
-  const findFn = useServerFn(findChats);
   const [chats, setChats] = useState(data.chatIds);
   const save = useMutation({
     mutationFn: () => saveFn({ data: { value: chats } }),
     onSuccess: (r) => { toast.success(`${r.saved} chat${r.saved === 1 ? "" : "s"} saved`); void refresh(); },
     onError: fail,
   });
-  const find = useMutation({ mutationFn: () => findFn(), onError: fail });
 
   const importFn = useServerFn(importCsv);
   const [csvResult, setCsvResult] = useState<{ stored: number; errors: string[]; errorCount: number } | null>(null);
@@ -214,15 +212,9 @@ function AdminPage() {
           </div>
           <Button type="submit" disabled={save.isPending}>Save</Button>
         </form>
-        <div className="mt-3 text-sm">
-          <Button size="sm" variant="outline" onClick={() => find.mutate()} disabled={find.isPending || !data.telegramConnected}>Find my chat id</Button>
-          <span className="ml-2 text-xs text-muted-foreground">Send any message to your bot first, then press this.</span>
-          {find.data ? (
-            find.data.error ? <p className="mt-2 text-xs text-down">{find.data.error}</p>
-            : find.data.chats.length === 0 ? <p className="mt-2 text-xs text-muted-foreground">No recent messages to the bot were found.</p>
-            : <ul className="mt-2 text-xs">{find.data.chats.map((c) => <li key={c.id}><span className="font-mono">{c.id}</span> · {c.label}</li>)}</ul>
-          ) : null}
-        </div>
+        <p className="mt-3 text-xs text-muted-foreground">
+          A chat is added here by itself when someone sends /start to the bot, and removed when they send /stop.
+        </p>
       </Panel>
 
       <Panel title="Activity log" note="Latest 50 admin actions">
