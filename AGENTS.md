@@ -38,3 +38,5 @@ use the editor.
 - Database writes use the service-role client in `*.server.ts`; tables have no browser write access. Why: jobs and admin actions share one path.
 - Scheduled jobs are managed HTTP schedules hitting `src/routes/api/public/jobs/*`, each guarded by `authenticateCronRequest`. Why: no hand-rolled cron secret.
 - `cseGet` reaches cse.lk through the database (`cse_request` / `cse_collect`, pg_net), not a direct fetch. Why: cse.lk answers 403 to the published site's servers; direct fetch is only the fallback when the relay itself errors.
+
+- Prediction learning uses an immutable first-issued ledger, exact target-session closes, and bounded chronological training; only completed outcomes may select models. Why: prevents hindsight and fake live accuracy.

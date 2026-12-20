@@ -19,6 +19,7 @@ import {
 import { buildClosing, buildMorning, topMovers, type Signal } from "./messages";
 import { writeFromFacts } from "./ai.server";
 import { withoutDisclaimer } from "./bot";
+import { completedSession, LEARNING_VERSION, trainAdaptive } from "./learning";
 import { MODEL_VERSION, cumulate, predictSeries } from "./predict";
 import { colomboDate, inMarketHours, isTradingDay, nextTradingDay, shouldSend, type MessageKind } from "./time";
 import { MARKET_ASPI, MARKET_AVG, type Snapshot } from "./types";
@@ -129,6 +130,7 @@ export async function refreshSnapshot(): Promise<SnapshotResult | null> {
           symbol: q.symbol,
           date: sessionDate,
           close: q.price,
+          final_close: completedSession(sessionDate, Date.now()),
           high: q.high,
           low: q.low,
           volume: q.volume,
@@ -220,7 +222,7 @@ export async function runBackfill(batch = 6): Promise<BackfillResult> {
     let problem: string | null = rows.length === 0 ? "The exchange returned no price history" : null;
     for (const part of chunk(rows, 500)) {
       const { error } = await db.from("daily_prices").upsert(
-        part.map((r) => ({ symbol: sec.symbol, date: r.date, close: r.close, high: r.high, low: r.low, volume: r.volume })),
+        part.map((r) => ({ symbol: sec.symbol, date: r.date, close: r.close, high: r.high, low: r.low, volume: r.volume, final_close: r.date < colomboDate(Date.now()) })),
       );
       if (error) problem = error.message;
       else storedRows += part.length;
@@ -263,29 +265,37 @@ export async function runPredict(): Promise<PredictResult> {
   fail("Reading latest session", latestError);
   if (!latest) return { ok: false, forDate: null, predicted: 0, skipped: 0, note: "No price history stored yet" };
   const lastDate = latest.date;
+  if (!completedSession(lastDate, Date.now())) return { ok: false, forDate: null, predicted: 0, skipped: 0, note: "The current session is still open. Training and scoring wait until 15:00 Colombo time." };
+  const scored = await db.rpc("score_prediction_learning", { _through: lastDate });
+  fail("Scoring completed forecasts", scored.error);
   const forDate = nextTradingDay(lastDate, holidays);
-  const staleBefore = new Date(Date.parse(`${lastDate}T00:00:00Z`) - 10 * 86_400_000).toISOString().slice(0, 10);
 
   const { data: secs, error: secsError } = await db.from("securities").select("symbol").eq("active", true).order("symbol");
   fail("Reading securities", secsError);
   const skippedBy: Record<string, number> = {};
   const hits: number[] = [];
   const preds: number[] = [];
-  const base = { for_date: forDate, model_version: MODEL_VERSION, created_at: started };
+  const base = { for_date: forDate, model_version: LEARNING_VERSION, created_at: started };
 
   for (const part of chunk((secs ?? []).map((s) => s.symbol), 60)) {
-    const { data: series, error } = await db.rpc("price_series", { _symbols: part });
+    const { data: series, error } = await db.rpc("learning_price_series", { _symbols: part, _through: lastDate });
     fail("Reading price series", error);
+    const evidence = await db.rpc("learning_candidates", { _symbols: part, _before: lastDate });
+    fail("Reading model evidence", evidence.error);
+    const ledger = [];
     const have = new Set((series ?? []).map((s) => s.symbol));
     for (const sym of part) if (!have.has(sym)) skippedBy["history"] = (skippedBy["history"] ?? 0) + 1;
     const rows = [];
     for (const s of series ?? []) {
       const lastSeen = s.dates[s.dates.length - 1] ?? "";
-      const p = lastSeen < staleBefore ? ({ status: "skipped", reason: "stale" } as const) : predictSeries(s.closes, s.volumes);
+      const p = lastSeen !== lastDate ? ({ status: "skipped", reason: "stale" } as const) : trainAdaptive(s.closes, (evidence.data ?? []).filter(e => e.symbol === s.symbol));
       if (p.status === "skipped") {
         skippedBy[p.reason] = (skippedBy[p.reason] ?? 0) + 1;
         continue;
       }
+      ledger.push({ symbol: s.symbol, for_date: forDate, trained_through: lastSeen, issued_at: started, model_version: LEARNING_VERSION,
+        selected_model: p.selectedModel, selection_basis: p.selectionBasis, base_close: s.closes[s.closes.length - 1] ?? 0,
+        predicted_pct: p.predPct, lo_pct: p.loPct, hi_pct: p.hiPct, candidates: p.candidates });
       preds.push(p.predPct);
       if (p.hitRate !== null) hits.push(p.hitRate);
       rows.push({
@@ -298,6 +308,17 @@ export async function runPredict(): Promise<PredictResult> {
         resid_std_pct: p.residStdPct,
         n_validation: p.nVal,
       });
+    }
+    if (ledger.length) {
+      const saved = await db.from("prediction_learning").upsert(ledger, { onConflict: "symbol,for_date", ignoreDuplicates: true });
+      fail("Preserving original forecasts", saved.error);
+      // Keep the displayed estimate equal to the first issued forecast on repeated calculations.
+      const originals = await db.from("prediction_learning").select("symbol,predicted_pct,lo_pct,hi_pct").eq("for_date", forDate).in("symbol", part);
+      fail("Reading original forecasts", originals.error);
+      for (const row of rows) {
+        const original = originals.data?.find(o => o.symbol === row.symbol);
+        if (original) { row.predicted_return_pct = original.predicted_pct; row.lo_pct = original.lo_pct; row.hi_pct = original.hi_pct; }
+      }
     }
     if (rows.length) {
       const { error: upError } = await db.from("predictions").upsert(rows);
@@ -315,6 +336,7 @@ export async function runPredict(): Promise<PredictResult> {
       const band = 1.28 * bt.residStdPct;
       marketRows.push({
         ...base,
+        model_version: MODEL_VERSION,
         symbol: MARKET_AVG,
         predicted_return_pct: point,
         lo_pct: point - band,
@@ -336,6 +358,7 @@ export async function runPredict(): Promise<PredictResult> {
   if (aspiPred.status === "ok") {
     marketRows.push({
       ...base,
+      model_version: MODEL_VERSION,
       symbol: MARKET_ASPI,
       predicted_return_pct: aspiPred.predPct,
       lo_pct: aspiPred.loPct,
@@ -357,6 +380,8 @@ export async function runPredict(): Promise<PredictResult> {
   const skipped = Object.values(skippedBy).reduce((s, v) => s + v, 0);
   const report = {
     lastSession: lastDate,
+    scoredNow: scored.data ?? 0,
+    method: "Blocked walk-forward tuning with a separate final test segment; live MAE selects the model after 20 outcomes",
     avgHitRate: hits.length ? hits.reduce((s, v) => s + v, 0) / hits.length : null,
     medianHitRate: sorted.length ? (sorted[Math.floor(sorted.length / 2)] ?? null) : null,
     atOrAbove52: hits.filter((h) => h >= 0.52).length,
@@ -365,7 +390,7 @@ export async function runPredict(): Promise<PredictResult> {
     hasAspiForecast: aspiPred.status === "ok",
   };
   const run = await db.from("model_runs").insert({
-    model_version: MODEL_VERSION,
+    model_version: LEARNING_VERSION,
     for_date: forDate,
     n_predicted: preds.length,
     n_skipped: skipped,

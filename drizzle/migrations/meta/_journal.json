@@ -15,6 +15,20 @@
       "when": 1797135170850,
       "tag": "0001_cse_fetch_relay",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797766457910,
+      "tag": "0002_prediction_learning_ledger",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797766653545,
+      "tag": "0003_final_close_scoring_guard",
+      "breakpoints": true
     }
   ]
 }

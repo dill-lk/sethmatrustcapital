@@ -59,6 +59,7 @@ export type Database = {
         Row: {
           close: number
           date: string
+          final_close: boolean
           high: number | null
           low: number | null
           symbol: string
@@ -69,6 +70,7 @@ export type Database = {
         Insert: {
           close: number
           date: string
+          final_close?: boolean
           high?: number | null
           low?: number | null
           symbol: string
@@ -78,6 +80,7 @@ export type Database = {
         Update: {
           close?: number
           date?: string
+          final_close?: boolean
           high?: number | null
           low?: number | null
           symbol?: string
@@ -236,6 +239,67 @@ export type Database = {
         }
         Relationships: []
       }
+      prediction_learning: {
+        Row: {
+          absolute_error_pct: number | null
+          actual_pct: number | null
+          base_close: number
+          candidates: NonNullable<Json>
+          direction_hit: boolean | null
+          evaluated_at: string | null
+          for_date: string
+          hi_pct: number
+          in_range: boolean | null
+          issued_at: string
+          lo_pct: number
+          model_version: string
+          predicted_pct: number
+          selected_model: string
+          selection_basis: string
+          symbol: string
+          trained_through: string
+        }
+        ComputedFields: never
+        Insert: {
+          absolute_error_pct?: number | null
+          actual_pct?: number | null
+          base_close: number
+          candidates: NonNullable<Json>
+          direction_hit?: boolean | null
+          evaluated_at?: string | null
+          for_date: string
+          hi_pct: number
+          in_range?: boolean | null
+          issued_at?: string
+          lo_pct: number
+          model_version: string
+          predicted_pct: number
+          selected_model: string
+          selection_basis: string
+          symbol: string
+          trained_through: string
+        }
+        Update: {
+          absolute_error_pct?: number | null
+          actual_pct?: number | null
+          base_close?: number
+          candidates?: NonNullable<Json>
+          direction_hit?: boolean | null
+          evaluated_at?: string | null
+          for_date?: string
+          hi_pct?: number
+          in_range?: boolean | null
+          issued_at?: string
+          lo_pct?: number
+          model_version?: string
+          predicted_pct?: number
+          selected_model?: string
+          selection_basis?: string
+          symbol?: string
+          trained_through?: string
+        }
+        Relationships: []
+      }
       predictions: {
         Row: {
           backtest_hit_rate: number | null
@@ -365,6 +429,25 @@ export type Database = {
         }
         Returns: boolean
       }
+      learning_candidates: {
+        Args: { _before: string; _symbols: string[] }
+        Returns: {
+          mae: number
+          model: string
+          n: number
+          symbol: string
+        }[]
+      }
+      learning_price_series: {
+        Args: { _symbols: string[]; _through: string }
+        Returns: {
+          closes: number[]
+          dates: string[]
+          symbol: string
+          volumes: number[]
+        }[]
+      }
+      learning_summary: { Args: Record<PropertyKey, never>; Returns: Json }
       price_series: {
         Args: { _symbols: string[] }
         Returns: {
@@ -374,6 +457,7 @@ export type Database = {
           volumes: number[]
         }[]
       }
+      score_prediction_learning: { Args: { _through: string }; Returns: number }
       security_stats: {
         Args: Record<PropertyKey, never>
         Returns: {

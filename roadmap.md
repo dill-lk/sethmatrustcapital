@@ -11,3 +11,9 @@
 - [x] Pages: dashboard, stock detail, predictions, messages, admin
 - [x] Tests: parsers, predictions (no look-ahead), messages, holiday logic
 - [x] README + requirement checklist
+
+## Prediction learning
+- [x] Immutable daily forecast and outcome ledger
+- [ ] Adaptive chronological training and daily scoring
+- [ ] Visible live-results scorecard
+- [ ] Tests and preview verification

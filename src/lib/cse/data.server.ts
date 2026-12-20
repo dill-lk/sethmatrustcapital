@@ -1,6 +1,7 @@
 // Server-only read models for the pages. Each returns plain objects.
 import { supabaseAdmin as db } from "@/integrations/supabase/client.server";
 import { getSnapshot, loadHolidays } from "./jobs.server";
+import { learningData } from "./learning.server";
 import { cumulate } from "./predict";
 import { inMarketHours } from "./time";
 import { MARKET_ASPI, MARKET_AVG, type BoardRow, type Forecast } from "./types";
@@ -118,6 +119,7 @@ export async function stockData(symbol: string) {
 }
 
 export async function predictionsData() {
+  const learning = await learningData();
   const forecasts = await latestForecasts();
   const [secsRes, statsRes, runsRes] = await Promise.all([
     db.from("securities").select("symbol, name").eq("active", true).order("symbol").limit(1000),
@@ -142,5 +144,6 @@ export async function predictionsData() {
     marketAvg: forecasts.map.get(MARKET_AVG) ?? null,
     marketAspi: forecasts.map.get(MARKET_ASPI) ?? null,
     runs: runsRes.data ?? [],
+    learning,
   };
 }

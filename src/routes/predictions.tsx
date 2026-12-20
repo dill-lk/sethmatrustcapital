@@ -14,9 +14,9 @@ export const Route = createFileRoute("/predictions")({
   head: () => ({
     meta: [
       { title: "Predictions · Sethma Trust Capital" },
-      { name: "description", content: "Next-day statistical estimates for liquid CSE stocks, each with its backtest hit-rate." },
+      { name: "description", content: "Adaptive next-day CSE estimates with original forecasts, actual results, and daily learning." },
       { property: "og:title", content: "Predictions · Sethma Trust Capital" },
-      { property: "og:description", content: "Next-day statistical estimates for liquid CSE stocks, each with its backtest hit-rate." },
+      { property: "og:description", content: "Adaptive next-day CSE estimates with original forecasts, actual results, and daily learning." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -93,12 +93,55 @@ function PredictionsPage() {
       </div>
 
       <p className="rounded-md border bg-card px-4 py-3 text-sm leading-relaxed">
-        These are statistical estimates, not financial advice. Calling the direction of one day's move is hard: on unseen
-        data most models land between 50% and 55%. Each estimate is shown with the hit-rate it achieved on the most recent
-        fifth of that stock's history, and a stock only appears under "strongest signals" when that hit-rate is at least{" "}
+        Statistical estimate, not financial advice. The model compares recent and longer-term training with simple baselines.
+        Backtest hit-rates are historical checks, not live accuracy. A stock only appears under "strongest signals" when
+        its available backtest hit-rate is at least{" "}
         {(MIN_HIT_RATE * 100).toFixed(0)}%. If estimates are ever shown to other people, check the Securities and Exchange
         Commission of Sri Lanka rules first.
       </p>
+
+      <Panel title="Daily learning" note="Original forecasts · real closing results">
+        <p className="mb-4 text-sm text-muted-foreground">
+          After each completed session, we check the original estimate against the actual closing return, then retrain for
+          the next session. Each stock needs 20 scored forecasts before live results can change its chosen model.
+          Alternatives must beat the no-change baseline by at least 2% in average error; otherwise the estimate stays neutral.
+          Learning adapts to evidence, not a promise of better accuracy.
+        </p>
+        <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <div><dt className="text-xs text-muted-foreground">Scored forecasts</dt><dd className="text-2xl font-semibold">{data.learning.summary.scored}</dd></div>
+          <div><dt className="text-xs text-muted-foreground">Live direction hit-rate</dt><dd className="text-2xl font-semibold"><HitRate value={data.learning.summary.hitRate} /></dd></div>
+          <div><dt className="text-xs text-muted-foreground">Average error · percentage points</dt><dd className="text-2xl font-semibold">{fmtNum(data.learning.summary.mae)}</dd></div>
+          <div><dt className="text-xs text-muted-foreground">Waiting for a close</dt><dd className="text-2xl font-semibold">{data.learning.summary.pending}</dd></div>
+        </dl>
+        <p className="mt-3 text-xs text-muted-foreground">
+          {data.learning.summary.sessions} completed sessions · no-change baseline error {fmtNum(data.learning.summary.baselineMae)} points ·
+          range coverage <HitRate value={data.learning.summary.rangeCoverage} />.
+          Flat days count toward error and range coverage, but not direction hit-rate.
+        </p>
+        {data.learning.summary.scored === 0 && <p className="mt-3 rounded-md bg-muted p-3 text-sm">
+          Collecting honest live results. Older estimates are not backfilled as live tests because their original issue time
+          and training cutoff were not reliably recorded. Results appear after a saved forecast's target session closes.
+        </p>}
+      </Panel>
+      <Panel title="Prediction vs actual" note="Latest 40 forecasts; pending results remain blank">
+        {data.learning.recent.length === 0 ? <Empty>Click Recalculate now to train and save the first tracked forecasts.</Empty> : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[44rem] text-sm">
+              <thead className="border-b text-left text-xs text-muted-foreground"><tr>
+                {['Session', 'Security', 'Chosen model', 'Original estimate', 'Actual return', 'Error (points)', 'Result'].map(label => <th key={label} scope="col" className="px-2 py-2 font-medium">{label}</th>)}
+              </tr></thead>
+              <tbody className="divide-y">{data.learning.recent.map(r => <tr key={`${r.symbol}:${r.for_date}`}>
+                <td className="px-2 py-2 whitespace-nowrap">{r.for_date}</td>
+                <td className="px-2"><Link to="/stock/$symbol" params={{ symbol: r.symbol }} className="font-medium hover:underline">{r.symbol}</Link></td>
+                <td className="px-2"><span title={r.selection_basis}>{r.selected_model === 'zero' ? 'Neutral baseline' : r.selected_model}</span></td>
+                <td className="px-2"><Pct value={r.predicted_pct} /></td><td className="px-2"><Pct value={r.actual_pct} /></td>
+                <td className="px-2 tabular-nums">{fmtNum(r.absolute_error_pct)}</td>
+                <td className="px-2 text-xs">{!r.evaluated_at ? 'Awaiting close' : r.direction_hit === null ? 'Flat session' : r.direction_hit ? 'Direction matched' : 'Direction missed'}</td>
+              </tr>)}</tbody>
+            </table>
+          </div>
+        )}
+      </Panel>
 
       {withF.length === 0 ? (
         <Empty>
@@ -242,9 +285,12 @@ function PredictionsPage() {
           </div>
         )}
         <p className="mt-3 text-xs text-muted-foreground">
-          Method: ridge regression on standardised features (1, 2, 5 and 10-day returns, 10-day volatility, price and volume
-          against their 20-day averages). Trained on the first 80% of each stock's history and scored on the last 20%, in
-          date order, never shuffled. Estimates are capped at ±10%, the exchange's daily price band.
+          Adaptive-v2: price-only return, volatility and trend features; 80-session and 252-session ridge models, a 20-session
+          mean and a no-change baseline. The first 60% starts training, the next 20% tunes model choice, and the last 20%
+          checks it with blocked walk-forward refits. Final training uses up to 500 stored sessions. After 20 live outcomes
+          per stock, the last 60 outcomes guide selection. Ranges use held-out errors and target 80% coverage, not a guarantee.
+          Estimates are capped at ±10%. Blank backtest hit-rates mean too few moving test days or a live-selected model
+          different from the historically tested choice. Market index estimates retain the ridge-v1 method.
         </p>
       </Panel>
     </div>
