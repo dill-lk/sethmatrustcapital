@@ -1,5 +1,10 @@
 # Roadmap
 
+## Calculator and live clock
+- [x] Stock profit/loss calculator with user-entered transaction fees
+- [x] Sri Lanka clock updating every second, separate from feed timestamps
+- [x] Calculator tests and preview verification
+
 - [x] Database tables
 - [x] Remove sign-in (owner does not want it); app opens directly
 - [x] CSE data layer (parsers, fetch with retry, data health)

@@ -10,6 +10,7 @@ import { SeriesChart, type SeriesPoint } from "@/components/charts";
 import { RouteError, RouteNotFound } from "@/components/route-error";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { StockCalculator } from "@/components/stock-calculator";
 
 const SORTS = ["symbol", "price", "pct", "m1Pct", "turnover", "pred", "hit"] as const;
 type SortKey = (typeof SORTS)[number];
@@ -319,6 +320,8 @@ function Dashboard() {
           </Panel>
         ) : null}
       </div>
+
+      <StockCalculator />
 
       <Panel title="All securities" note={`${visible.length} of ${rows.length}`}>
         <div className="mb-3 flex flex-wrap gap-2">

@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DISCLAIMER_TEXT } from "@/components/market";
+import { SriLankaClock } from "@/components/sri-lanka-clock";
 
 const NAV = [
   { to: "/dashboard", label: "Dashboard" },
@@ -59,6 +60,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-1">
+            <SriLankaClock />
             <ThemeToggle />
           </div>
         </div>
