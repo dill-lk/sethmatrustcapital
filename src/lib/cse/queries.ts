@@ -1,5 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
-import { getAdmin, getBoard, getMessages, getPredictions, getStock } from "./app.functions";
+import { getAdmin, getBoard, getMessages, getPredictions, getStock, getDailyOutlook } from "./app.functions";
+
+export const outlookQuery = queryOptions({ queryKey: ["daily-outlook"], queryFn: () => getDailyOutlook(), staleTime: 60_000 });
 
 export const boardQuery = queryOptions({ queryKey: ["board"], queryFn: () => getBoard(), staleTime: 20_000 });
 export const stockQuery = (symbol: string) =>

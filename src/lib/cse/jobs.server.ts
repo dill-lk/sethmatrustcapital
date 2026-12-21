@@ -23,6 +23,7 @@ import { completedSession, LEARNING_VERSION, trainAdaptive } from "./learning";
 import { MODEL_VERSION, cumulate, predictSeries } from "./predict";
 import { colomboDate, inMarketHours, isTradingDay, nextTradingDay, shouldSend, type MessageKind } from "./time";
 import { MARKET_ASPI, MARKET_AVG, type Snapshot } from "./types";
+import { dailyOutlook } from "./outlook.server";
 
 const fail = (what: string, error: { message: string } | null): void => {
   if (error) throw new Error(`${what}: ${error.message}`);
@@ -530,6 +531,12 @@ export async function sendKind(kind: MessageKind, test: boolean): Promise<SendRe
     if (logError) console.error("[message_log]", logError.message);
   };
   try {
+    if (!test) {
+      const todayStart = new Date(`${colomboDate(Date.now())}T00:00:00+05:30`).toISOString();
+      const previous = await db.from("message_log").select("id").eq("kind", kind).eq("ok", true).neq("payload", "").gte("sent_at", todayStart).limit(1);
+      fail("Checking previous delivery", previous.error);
+      if (previous.data?.length) return { sent: false, skipped: "Already sent today", error: null };
+    }
     let text: string | null;
     let sessionDate: string | null = null;
     if (kind === "closing") {
@@ -551,14 +558,11 @@ export async function sendKind(kind: MessageKind, test: boolean): Promise<SendRe
       await log(false, "", error);
       return { sent: false, skipped: null, error };
     }
-    // A short AI-written note opens the message; the figures below it are always the recorded ones.
-    const note = await writeFromFacts(
-      kind === "morning"
-        ? "Write a 2 to 3 sentence opening note for this morning message: the mood after the last session and which way today's estimates lean. Do not repeat the lists."
-        : "Write a 2 to 3 sentence opening note for this closing message: how the session went and what stood out. Do not repeat the lists.",
-      withoutDisclaimer(text),
-    );
-    if (note.text) text = `${withoutDisclaimer(note.text)}\n\n${text}`;
+    // Delivery never waits for an external AI model. Free-text bot replies still use AI.
+    if (kind === "closing") {
+      const outlook = await dailyOutlook();
+      text = `${withoutDisclaimer(text)}\n\n${outlook.ready ? outlook.body : `Next-session forecasts are not ready from today's close yet.\n\n${DISCLAIMER}`}`;
+    }
     const error = await sendTelegram(text);
     await log(error === null, text, error);
     return { sent: error === null, skipped: null, error };

@@ -13,6 +13,9 @@ import {
   telegramConnected,
 } from "./jobs.server";
 import { parseHistoryCsv } from "./csv";
+import { dailyOutlook } from "./outlook.server";
+
+export const getDailyOutlook = createServerFn({ method: "GET" }).handler(async () => dailyOutlook());
 
 const symbolSchema = z.object({ symbol: z.string().regex(/^[A-Za-z0-9]+\.[A-Za-z]\d{4}$/).max(20) });
 const kindSchema = z.object({ kind: z.enum(["morning", "closing"]) });

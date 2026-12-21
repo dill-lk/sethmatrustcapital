@@ -15,6 +15,7 @@ import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as PredictionsRouteImport } from './routes/predictions'
 import { Route as StockSymbolRouteImport } from './routes/stock.$symbol'
+import { Route as ApiPublicDailyForecastRouteImport } from './routes/api/public/daily-forecast'
 import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
 import { Route as ApiPublicJobsBackfillRouteImport } from './routes/api/public/jobs/backfill'
 import { Route as ApiPublicJobsClosingRouteImport } from './routes/api/public/jobs/closing'
@@ -51,6 +52,11 @@ const PredictionsRoute = PredictionsRouteImport.update({
 const StockSymbolRoute = StockSymbolRouteImport.update({
   id: '/stock/$symbol',
   path: '/stock/$symbol',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicDailyForecastRoute = ApiPublicDailyForecastRouteImport.update({
+  id: '/api/public/daily-forecast',
+  path: '/api/public/daily-forecast',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicHealthRoute = ApiPublicHealthRouteImport.update({
@@ -97,6 +103,7 @@ export interface FileRoutesByFullPath {
   '/messages': typeof MessagesRoute
   '/predictions': typeof PredictionsRoute
   '/stock/$symbol': typeof StockSymbolRoute
+  '/api/public/daily-forecast': typeof ApiPublicDailyForecastRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/jobs/backfill': typeof ApiPublicJobsBackfillRoute
   '/api/public/jobs/closing': typeof ApiPublicJobsClosingRoute
@@ -112,6 +119,7 @@ export interface FileRoutesByTo {
   '/messages': typeof MessagesRoute
   '/predictions': typeof PredictionsRoute
   '/stock/$symbol': typeof StockSymbolRoute
+  '/api/public/daily-forecast': typeof ApiPublicDailyForecastRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/jobs/backfill': typeof ApiPublicJobsBackfillRoute
   '/api/public/jobs/closing': typeof ApiPublicJobsClosingRoute
@@ -128,6 +136,7 @@ export interface FileRoutesById {
   '/messages': typeof MessagesRoute
   '/predictions': typeof PredictionsRoute
   '/stock/$symbol': typeof StockSymbolRoute
+  '/api/public/daily-forecast': typeof ApiPublicDailyForecastRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/jobs/backfill': typeof ApiPublicJobsBackfillRoute
   '/api/public/jobs/closing': typeof ApiPublicJobsClosingRoute
@@ -145,6 +154,7 @@ export interface FileRouteTypes {
     | '/messages'
     | '/predictions'
     | '/stock/$symbol'
+    | '/api/public/daily-forecast'
     | '/api/public/health'
     | '/api/public/jobs/backfill'
     | '/api/public/jobs/closing'
@@ -160,6 +170,7 @@ export interface FileRouteTypes {
     | '/messages'
     | '/predictions'
     | '/stock/$symbol'
+    | '/api/public/daily-forecast'
     | '/api/public/health'
     | '/api/public/jobs/backfill'
     | '/api/public/jobs/closing'
@@ -175,6 +186,7 @@ export interface FileRouteTypes {
     | '/messages'
     | '/predictions'
     | '/stock/$symbol'
+    | '/api/public/daily-forecast'
     | '/api/public/health'
     | '/api/public/jobs/backfill'
     | '/api/public/jobs/closing'
@@ -191,6 +203,7 @@ export interface RootRouteChildren {
   MessagesRoute: typeof MessagesRoute
   PredictionsRoute: typeof PredictionsRoute
   StockSymbolRoute: typeof StockSymbolRoute
+  ApiPublicDailyForecastRoute: typeof ApiPublicDailyForecastRoute
   ApiPublicHealthRoute: typeof ApiPublicHealthRoute
   ApiPublicJobsBackfillRoute: typeof ApiPublicJobsBackfillRoute
   ApiPublicJobsClosingRoute: typeof ApiPublicJobsClosingRoute
@@ -242,6 +255,13 @@ declare module '@tanstack/react-router' {
       path: '/stock/$symbol'
       fullPath: '/stock/$symbol'
       preLoaderRoute: typeof StockSymbolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/daily-forecast': {
+      id: '/api/public/daily-forecast'
+      path: '/api/public/daily-forecast'
+      fullPath: '/api/public/daily-forecast'
+      preLoaderRoute: typeof ApiPublicDailyForecastRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/health': {
@@ -303,6 +323,7 @@ const rootRouteChildren: RootRouteChildren = {
   MessagesRoute: MessagesRoute,
   PredictionsRoute: PredictionsRoute,
   StockSymbolRoute: StockSymbolRoute,
+  ApiPublicDailyForecastRoute: ApiPublicDailyForecastRoute,
   ApiPublicHealthRoute: ApiPublicHealthRoute,
   ApiPublicJobsBackfillRoute: ApiPublicJobsBackfillRoute,
   ApiPublicJobsClosingRoute: ApiPublicJobsClosingRoute,

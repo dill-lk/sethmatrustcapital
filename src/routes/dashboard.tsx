@@ -11,6 +11,8 @@ import { RouteError, RouteNotFound } from "@/components/route-error";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { StockCalculator } from "@/components/stock-calculator";
+import { DailyOutlook } from "@/components/daily-outlook";
+import { Suspense } from "react";
 
 const SORTS = ["symbol", "price", "pct", "m1Pct", "turnover", "pred", "hit"] as const;
 type SortKey = (typeof SORTS)[number];
@@ -219,6 +221,8 @@ function Dashboard() {
           <Tile label="Top sector">{snap.summary?.topSector ?? sectors[0]?.name ?? DASH}</Tile>
         </div>
       )}
+
+      <Suspense fallback={<Empty>Loading next-session outlook…</Empty>}><DailyOutlook /></Suspense>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Panel title="Breadth" className="lg:col-span-1">
