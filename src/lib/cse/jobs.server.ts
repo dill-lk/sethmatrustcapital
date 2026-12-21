@@ -16,7 +16,7 @@ import {
   parseTradeSummary,
   symbolType,
 } from "./parsers";
-import { buildClosing, buildMorning, topMovers, type Signal } from "./messages";
+import { DISCLAIMER, buildClosing, buildMorning, topMovers, type Signal } from "./messages";
 import { writeFromFacts } from "./ai.server";
 import { withoutDisclaimer } from "./bot";
 import { completedSession, LEARNING_VERSION, trainAdaptive } from "./learning";
