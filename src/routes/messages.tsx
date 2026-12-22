@@ -39,14 +39,14 @@ function Preview({ title, when, kind, text, ready }: { title: string; when: stri
     onError: () => toast.error("The message could not be sent. Try again in a moment."),
   });
   const enc = encodeURIComponent(text ?? "");
-  const linkClass = "rounded-md border px-2.5 py-1 text-xs hover:bg-accent";
+  const linkClass = "inline-flex min-h-11 items-center justify-center rounded-lg border px-3 py-2 text-xs hover:bg-accent";
   return (
     <Panel title={title} note={when}>
       {text === null ? (
         <Empty>The exchange feed did not answer, so there is nothing to preview right now.</Empty>
       ) : (
         <>
-          <pre className="max-h-96 overflow-auto rounded-md bg-muted p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap">{text}</pre>
+          <pre className="max-h-96 overflow-auto rounded-md bg-muted p-3 font-sans text-sm leading-relaxed whitespace-pre-wrap">{text}</pre>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <Button size="sm" onClick={() => test.mutate()} disabled={test.isPending || !ready}>
               {test.isPending ? "Sending…" : "Send test now"}

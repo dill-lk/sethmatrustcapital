@@ -172,7 +172,7 @@ function AdminPage() {
         </Panel>
 
         <Panel title="CSE holidays" note="No messages or daily rows on these dates">
-          <form className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-end gap-2" onSubmit={(e: FormEvent) => { e.preventDefault(); add.mutate(); }}>
+          <form className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]" onSubmit={(e: FormEvent) => { e.preventDefault(); add.mutate(); }}>
             <div>
               <Label htmlFor="h-date">Date</Label>
               <Input id="h-date" type="date" required value={hDate} onChange={(e) => setHDate(e.target.value)} className="mt-1.5" />
@@ -205,7 +205,7 @@ function AdminPage() {
             Telegram is not connected to this project yet, so messages cannot be sent. Ask in the chat to connect Telegram and approve the request.
           </p>
         ) : null}
-        <form className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2" onSubmit={(e: FormEvent) => { e.preventDefault(); save.mutate(); }}>
+        <form className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[minmax(0,1fr)_auto]" onSubmit={(e: FormEvent) => { e.preventDefault(); save.mutate(); }}>
           <div>
             <Label htmlFor="chats">Chat ids to send to (comma separated)</Label>
             <Input id="chats" value={chats} onChange={(e) => setChats(e.target.value)} className="mt-1.5" placeholder="123456789, -1001234567890" />

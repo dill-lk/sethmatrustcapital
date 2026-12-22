@@ -120,7 +120,7 @@ function StockPage() {
                 type="button"
                 aria-pressed={range === r.key}
                 onClick={() => setRange(r.key)}
-                className={cn("rounded-md px-2 py-0.5 text-xs", range === r.key ? "bg-primary text-primary-foreground" : "hover:bg-accent")}
+                className={cn("min-h-11 min-w-11 rounded-md px-2 py-2 text-xs sm:min-h-0 sm:min-w-0 sm:py-0.5", range === r.key ? "bg-primary text-primary-foreground" : "hover:bg-accent")}
               >
                 {r.key}
               </button>
@@ -175,7 +175,7 @@ function StockPage() {
         <Panel title="Next-day estimate" note={prediction ? `For ${prediction.for_date}` : undefined}>
           {prediction ? (
             <>
-              <dl className="grid grid-cols-3 gap-4 text-sm">
+              <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
                 <Stat label="Estimated move"><Pct value={prediction.predicted_return_pct} /></Stat>
                 <Stat label="80% range">
                   {fmtNum(prediction.lo_pct)}% to {fmtNum(prediction.hi_pct)}%

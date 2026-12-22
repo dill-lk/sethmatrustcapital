@@ -39,6 +39,7 @@
   --radius-4xl: calc(var(--radius) + 16px);
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --color-logo-surface: var(--logo-surface);
   --color-up: var(--up);
   --color-down: var(--down);
   --color-up-soft: var(--up-soft);
@@ -80,6 +81,7 @@
 }
 
 :root {
+  --logo-surface: oklch(1 0 0);
   --radius: 0.5rem;
   --background: oklch(0.985 0.004 95);
   --foreground: oklch(0.22 0.02 245);
@@ -121,6 +123,7 @@
 }
 
 .dark {
+  --logo-surface: oklch(1 0 0);
   color-scheme: dark;
   --background: oklch(0.17 0.012 245);
   --foreground: oklch(0.94 0.006 95);
@@ -177,4 +180,17 @@
     outline: 2px solid var(--color-ring);
     outline-offset: 2px;
   }
+}
+
+/* Phone shell keeps navigation clear of device gesture areas. */
+html { scroll-padding-top: 8rem; }
+.mobile-navigation { padding-bottom: calc(.5rem + env(safe-area-inset-bottom)); }
+@media (max-width: 1023px) {
+  .app-frame { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+  .app-frame > header { padding-top: env(safe-area-inset-top); }
+}
+@media (max-width: 639px) {
+  .app-frame main { padding-inline: 1rem; }
+  .app-frame pre, .app-frame details { overflow-wrap: anywhere; }
+  .app-frame select { min-height: 2.75rem; max-width: 100%; font-size: 1rem; }
 }

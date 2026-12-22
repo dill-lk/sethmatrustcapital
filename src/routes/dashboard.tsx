@@ -10,6 +10,7 @@ import { SeriesChart, type SeriesPoint } from "@/components/charts";
 import { RouteError, RouteNotFound } from "@/components/route-error";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { StockCards } from "@/components/stock-cards";
 import { StockCalculator } from "@/components/stock-calculator";
 import { DailyOutlook } from "@/components/daily-outlook";
 import { Suspense } from "react";
@@ -180,8 +181,8 @@ function Dashboard() {
   );
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+    <div className="flex flex-col gap-4">
+      <div className="order-0 flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between">
         <h1 className="text-xl font-semibold tracking-tight">Colombo Stock Exchange</h1>
         <p className="text-sm text-muted-foreground" role="status">
           {!snap
@@ -224,7 +225,7 @@ function Dashboard() {
 
       <Suspense fallback={<Empty>Loading next-session outlook…</Empty>}><DailyOutlook /></Suspense>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="order-4 grid gap-4 lg:order-0 lg:grid-cols-3">
         <Panel title="Breadth" className="lg:col-span-1">
           {breadthTotal === 0 ? (
             <Empty>No trades recorded for this session yet.</Empty>
@@ -301,7 +302,7 @@ function Dashboard() {
         </Panel>
       </div>
 
-      <div className={cn("grid gap-4 md:grid-cols-2", sectors.length > 0 ? "xl:grid-cols-4" : "xl:grid-cols-3")}>
+      <div className={cn("order-5 grid gap-4 md:grid-cols-2 lg:order-0", sectors.length > 0 ? "xl:grid-cols-4" : "xl:grid-cols-3")}>
         <Panel title="Top gainers">
           <MoverList rows={gainers} value={(r) => <Pct value={r.pct} />} />
         </Panel>
@@ -325,10 +326,10 @@ function Dashboard() {
         ) : null}
       </div>
 
-      <StockCalculator />
+      <div className="order-6 lg:order-0"><StockCalculator /></div>
 
-      <Panel title="All securities" note={`${visible.length} of ${rows.length}`}>
-        <div className="mb-3 flex flex-wrap gap-2">
+      <Panel title="All securities" note={`${visible.length} of ${rows.length}`} className="order-3 lg:order-0">
+        <div className="mb-3 grid grid-cols-1 gap-2 sm:flex sm:flex-wrap">
           <div className="relative min-w-0 flex-1 sm:max-w-xs">
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -366,7 +367,9 @@ function Dashboard() {
         ) : visible.length === 0 ? (
           <Empty>No security matches that search or filter.</Empty>
         ) : (
-          <div className="-mx-4 overflow-x-auto sm:mx-0">
+          <>
+          <StockCards rows={visible} />
+          <div className="hidden overflow-x-auto sm:block">
             <table className="w-full min-w-[34rem] text-sm">
               <thead className="border-b text-left text-xs text-muted-foreground">
                 <tr>
@@ -418,6 +421,7 @@ function Dashboard() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </Panel>
     </div>

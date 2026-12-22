@@ -22,3 +22,9 @@
 - [ ] Adaptive chronological training and daily scoring
 - [ ] Visible live-results scorecard
 - [ ] Tests and preview verification
+
+## Phone interface refresh
+- [x] Compact header, bottom navigation, safe-area spacing, and larger touch controls
+- [x] Phone stock cards and prediction outcome cards; desktop tables preserved
+- [x] Prioritize stock search and next-session outlook on phones
+- [x] Verify phone navigation, calculator, stock detail, and desktop layout

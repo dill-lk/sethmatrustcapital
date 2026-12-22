@@ -5,10 +5,10 @@ import { Panel, Pct } from "@/components/market";
 
 export function DailyOutlook() {
   const { data } = useSuspenseQuery(outlookQuery);
-  return <Panel title="Next-session outlook" note={data.forDate ?? "Awaiting training"}>
+  return <Panel className="border-primary/25 bg-accent/30" title="Next-session outlook" note={data.forDate ?? "Awaiting training"}>
     <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
       <div className="min-w-0">
-        <p className="text-lg font-semibold">{data.count ? `${data.count} stock estimates` : "Waiting for completed-session forecasts"}</p>
+        <p className="text-xl font-semibold">{data.count ? `${data.count} stock estimates` : "Waiting for completed-session forecasts"}</p>
         <p className="mt-1 text-sm text-muted-foreground">{data.trainedThrough ? `Trained through ${data.trainedThrough}.` : "Estimates appear after a completed trading session."} {data.ready ? "Today's close is processed: next-session alerts are ready." : "Fresh next-session alerts wait until today's close and training are complete."}</p>
       </div>
       <div><p className="text-xs text-muted-foreground">Average-stock estimate</p><p className="mt-1 text-xl font-semibold"><Pct value={data.avg} /></p></div>

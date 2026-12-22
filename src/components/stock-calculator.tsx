@@ -17,10 +17,10 @@ export function StockCalculator() {
   return (
     <Panel title="Stock calculator" note="Profit / loss · LKR">
       <p className="mb-4 text-sm text-muted-foreground">Explore a trade using your own prices. Enter your broker’s total fee percentage; it applies to both buying and selling. No fees are assumed.</p>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {fields.map((field) => <label key={field.key} className="space-y-1.5 text-xs font-medium">
           <span>{field.label}</span>
-          <Input type="number" min={field.min} step={field.step} {...(field.key === "fee" ? { max: "99.99" } : {})}
+          <Input type="number" inputMode="decimal" min={field.min} step={field.step} {...(field.key === "fee" ? { max: "99.99" } : {})}
             value={values[field.key]} onChange={(e) => {
               const value = e.target.value;
               setValues((prev) => ({ ...prev, [field.key]: value }));

@@ -21,7 +21,7 @@ export function Pct({ value, digits = 2, className }: { value: number | null | u
 
 export function Panel({ title, note, children, className }: { title: string; note?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cn("rounded-lg border bg-card p-4 sm:p-5", className)}>
+    <section className={cn("min-w-0 rounded-2xl border bg-card p-4 sm:p-5", className)}>
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 className="text-sm font-semibold tracking-wide text-foreground uppercase">{title}</h2>
         {note ? <p className="text-xs text-muted-foreground">{note}</p> : null}

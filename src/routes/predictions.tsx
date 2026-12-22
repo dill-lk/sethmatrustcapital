@@ -8,6 +8,7 @@ import { MIN_HIT_RATE } from "@/lib/cse/predict";
 import { fmtNum, fmtTime } from "@/lib/format";
 import { Empty, HitRate, Panel, Pct } from "@/components/market";
 import { RouteError, RouteNotFound } from "@/components/route-error";
+import { StockCards } from "@/components/stock-cards";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/predictions")({
@@ -64,13 +65,13 @@ function PredictionsPage() {
     ) : (
       <ol className="divide-y text-sm">
         {rows.map((r) => (
-          <li key={r.symbol} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 py-1.5">
+          <li key={r.symbol} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 py-3">
             <Link to="/stock/$symbol" params={{ symbol: r.symbol }} className="min-w-0 hover:underline">
               <span className="font-medium">{r.symbol}</span>
               <span className="block truncate text-xs text-muted-foreground">{r.name}</span>
             </Link>
             <Pct value={r.forecast?.predPct} />
-            <span className="w-20 text-right text-xs text-muted-foreground">
+            <span className="w-16 text-right text-xs text-muted-foreground">
               hit-rate <HitRate value={r.forecast?.hitRate} />
             </span>
           </li>
@@ -125,7 +126,13 @@ function PredictionsPage() {
       </Panel>
       <Panel title="Prediction vs actual" note="Latest 40 forecasts; pending results remain blank">
         {data.learning.recent.length === 0 ? <Empty>Click Recalculate now to train and save the first tracked forecasts.</Empty> : (
-          <div className="overflow-x-auto">
+          <>
+          <ul className="space-y-3 sm:hidden" aria-label="Prediction outcome cards">{data.learning.recent.map(r => <li key={`${r.symbol}:${r.for_date}`} className="rounded-xl border p-3">
+            <div className="flex items-center justify-between gap-2"><Link to="/stock/$symbol" params={{ symbol: r.symbol }} className="py-2 text-sm font-semibold text-primary">{r.symbol}</Link><span className="text-xs text-muted-foreground">{r.for_date}</span></div>
+            <dl className="mt-2 grid grid-cols-2 gap-3 text-sm"><div><dt className="text-xs text-muted-foreground">Original estimate</dt><dd className="mt-1"><Pct value={r.predicted_pct} /></dd></div><div className="text-right"><dt className="text-xs text-muted-foreground">Actual return</dt><dd className="mt-1"><Pct value={r.actual_pct} /></dd></div></dl>
+            <p className="mt-3 rounded-lg bg-muted p-2 text-xs">{!r.evaluated_at ? "Awaiting close" : r.direction_hit === null ? "Flat session" : r.direction_hit ? "Direction matched" : "Direction missed"} · {r.selected_model === "zero" ? "Neutral baseline" : r.selected_model}</p>
+          </li>)}</ul>
+          <div className="hidden overflow-x-auto sm:block">
             <table className="w-full min-w-[44rem] text-sm">
               <thead className="border-b text-left text-xs text-muted-foreground"><tr>
                 {['Session', 'Security', 'Chosen model', 'Original estimate', 'Actual return', 'Error (points)', 'Result'].map(label => <th key={label} scope="col" className="px-2 py-2 font-medium">{label}</th>)}
@@ -140,6 +147,7 @@ function PredictionsPage() {
               </tr>)}</tbody>
             </table>
           </div>
+          </>
         )}
       </Panel>
 
@@ -207,7 +215,9 @@ function PredictionsPage() {
         {sorted.length === 0 ? (
           <Empty>The list fills in after the first successful response from the exchange feed.</Empty>
         ) : (
-          <div className="-mx-4 max-h-[32rem] overflow-auto sm:mx-0">
+          <>
+          <div className="max-h-[36rem] overflow-y-auto sm:hidden"><StockCards rows={sorted} estimates /></div>
+          <div className="hidden max-h-[32rem] overflow-auto sm:block">
             <table className="w-full min-w-[30rem] text-sm">
               <thead className="sticky top-0 border-b bg-card text-left text-xs text-muted-foreground">
                 <tr>
@@ -243,6 +253,7 @@ function PredictionsPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </Panel>
 
